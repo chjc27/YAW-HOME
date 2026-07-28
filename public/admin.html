@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YAW HOME — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{ --espresso:#241A12; --sand:#F4EDE1; --tan:#C79A6B; --text-dark:#372C22; --text-mute:#7A6D5B; --cream:#F7F1E4; --ok:#3F7A4E; --err:#B3695A; }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Inter',sans-serif;background:var(--sand);color:var(--text-dark);min-height:100vh;}
+  .serif{font-family:'Fraunces',serif;}
+  a{color:inherit;}
+  input, textarea{font-family:'Inter',sans-serif;font-size:0.9rem;padding:0.75rem 0.9rem;border:1px solid rgba(55,44,34,0.2);border-radius:2px;background:var(--cream);color:var(--text-dark);width:100%;}
+  button{font-family:'Inter',sans-serif;cursor:pointer;}
+  .btn{display:inline-flex;align-items:center;gap:.5rem;padding:0.75rem 1.4rem;background:var(--espresso);color:var(--cream);font-size:0.78rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:600;border:none;border-radius:2px;}
+  .btn:hover{opacity:.9;}
+  .btn-sm{padding:0.45rem 0.9rem;font-size:0.7rem;}
+  .btn-danger{background:var(--err);}
+  .btn-ok{background:var(--ok);}
+  .btn-outline{background:transparent;border:1px solid rgba(55,44,34,0.3);color:var(--text-dark);}
+
+  /* login */
+  .login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.2rem;padding:1.5rem;text-align:center;}
+  .login-screen h1{font-size:1.6rem;font-weight:400;}
+  .login-screen input{max-width:220px;text-align:center;letter-spacing:0.3em;}
+  .login-err{color:var(--err);font-size:0.85rem;min-height:1.2em;}
+
+  /* app shell */
+  .app{display:none;}
+  header.top{display:flex;justify-content:space-between;align-items:center;padding:1.3rem clamp(1.2rem,4vw,3rem);background:var(--espresso);color:var(--cream);}
+  header.top .wordmark{font-family:'Fraunces',serif;letter-spacing:0.14em;}
+  header.top a{font-size:0.8rem;opacity:.75;}
+  header.top a:hover{opacity:1;}
+  .tabs{display:flex;gap:0.5rem;padding:1.2rem clamp(1.2rem,4vw,3rem) 0;}
+  .tab-btn{padding:0.6rem 1.1rem;border:none;background:transparent;border-radius:2px 2px 0 0;font-size:0.82rem;font-weight:500;color:var(--text-mute);border-bottom:2px solid transparent;}
+  .tab-btn.active{color:var(--text-dark);border-color:var(--tan);}
+  main{padding:1.5rem clamp(1.2rem,4vw,3rem) 4rem;max-width:1100px;margin:0 auto;}
+  .panel{display:none;}
+  .panel.active{display:block;}
+  .card{background:var(--cream);border-radius:3px;padding:1.6rem;box-shadow:0 15px 35px -25px rgba(36,26,18,0.3);margin-bottom:1.4rem;}
+  .card h2{font-size:1.05rem;font-weight:500;margin-bottom:1rem;}
+
+  /* fotos */
+  .upload-row{display:flex;gap:0.8rem;align-items:center;flex-wrap:wrap;margin-bottom:1.4rem;}
+  .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem;}
+  .photo-card{position:relative;border-radius:2px;overflow:hidden;background:#eee;aspect-ratio:1;}
+  .photo-card img{width:100%;height:100%;object-fit:cover;display:block;}
+  .photo-card button{position:absolute;top:6px;right:6px;background:rgba(36,26,18,0.75);color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:0.85rem;}
+  .photo-caption{font-size:0.7rem;color:var(--text-mute);padding:0.3rem 0;}
+
+  /* reservas */
+  table{width:100%;border-collapse:collapse;font-size:0.85rem;}
+  th, td{text-align:left;padding:0.7rem 0.5rem;border-bottom:1px solid rgba(55,44,34,0.1);}
+  th{color:var(--text-mute);font-weight:500;font-size:0.72rem;letter-spacing:0.06em;text-transform:uppercase;}
+  .badge{font-size:0.68rem;padding:0.2rem 0.55rem;border-radius:20px;text-transform:uppercase;letter-spacing:0.04em;font-weight:600;}
+  .badge.pendiente{background:#F0DFB8;color:#8A6A1F;}
+  .badge.confirmada{background:#CFE3D3;color:#2F6B3C;}
+  .badge.cancelada{background:#EADBD1;color:#B3695A;}
+  .src{font-size:0.72rem;color:var(--text-mute);}
+  .actions{display:flex;gap:0.4rem;flex-wrap:wrap;}
+
+  .manual-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0.7rem;align-items:end;margin-top:0.8rem;}
+  .manual-form label{font-size:0.72rem;color:var(--text-mute);display:block;margin-bottom:0.3rem;}
+
+  .settings-form{display:grid;gap:1rem;max-width:520px;}
+  .settings-form label{font-size:0.82rem;font-weight:500;display:block;margin-bottom:0.4rem;}
+  .settings-form small{color:var(--text-mute);display:block;margin-top:0.3rem;font-weight:300;}
+  .msg{font-size:0.85rem;margin-top:0.6rem;}
+  .msg.ok{color:var(--ok);}
+  .msg.err{color:var(--err);}
+</style>
+</head>
+<body>
+
+<div class="login-screen" id="login-screen">
+  <span class="serif" style="font-size:0.9rem;letter-spacing:0.2em;color:var(--tan);">YAW HOME</span>
+  <h1 class="serif">Panel administrativo</h1>
+  <input type="password" id="pin-input" placeholder="PIN" maxlength="12">
+  <button class="btn" id="pin-submit">Entrar</button>
+  <div class="login-err" id="login-err"></div>
+</div>
+
+<div class="app" id="app">
+  <header class="top">
+    <div class="wordmark">YAW HOME · ADMIN</div>
+    <a href="/index.html">Ver sitio ↗</a>
+  </header>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="fotos">Fotos</button>
+    <button class="tab-btn" data-tab="reservas">Reservas</button>
+    <button class="tab-btn" data-tab="ajustes">Ajustes</button>
+  </div>
+  <main>
+
+    <section class="panel active" id="panel-fotos">
+      <div class="card">
+        <h2>Subir foto</h2>
+        <div class="upload-row">
+          <input type="file" id="photo-file" accept="image/*">
+          <input type="text" id="photo-caption" placeholder="Descripción (opcional)" style="max-width:260px;">
+          <button class="btn" id="photo-upload-btn">Subir</button>
+        </div>
+        <div class="msg" id="photo-msg"></div>
+      </div>
+      <div class="card">
+        <h2>Galería actual</h2>
+        <div class="photo-grid" id="photo-grid"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-reservas">
+      <div class="card">
+        <h2>Todas las reservas</h2>
+        <table>
+          <thead><tr><th>Entrada</th><th>Salida</th><th>Huésped</th><th>Origen</th><th>Estado</th><th></th></tr></thead>
+          <tbody id="bookings-body"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Agregar bloqueo manual</h2>
+        <p style="font-size:0.85rem;color:var(--text-mute);">Úsalo si confirmaste una reserva por otro medio (Airbnb, WhatsApp) y quieres bloquear esas fechas de inmediato.</p>
+        <div class="manual-form">
+          <div><label>Entrada</label><input type="date" id="m-checkin"></div>
+          <div><label>Salida</label><input type="date" id="m-checkout"></div>
+          <div><label>Nombre</label><input type="text" id="m-name" placeholder="Ej: Reserva Airbnb"></div>
+          <div><button class="btn" id="m-add-btn">Bloquear fechas</button></div>
+        </div>
+        <div class="msg" id="manual-msg"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-ajustes">
+      <div class="card">
+        <h2>Sincronización con Airbnb</h2>
+        <div class="settings-form">
+          <div>
+            <label>Link de exportación iCal de Airbnb</label>
+            <input type="text" id="s-ical" placeholder="https://www.airbnb.com/calendar/ical/....ics">
+            <small>Airbnb → Calendario → tu anuncio → Disponibilidad → Sincronización de calendarios → Exportar calendario.</small>
+          </div>
+          <div style="display:flex;gap:0.8rem;flex-wrap:wrap;">
+            <button class="btn" id="s-save-btn">Guardar link</button>
+            <button class="btn btn-outline" id="s-sync-btn">Sincronizar ahora</button>
+          </div>
+          <div class="msg" id="settings-msg"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+let TOKEN = sessionStorage.getItem('yaw_admin_token') || null;
+
+function authHeaders(extra){
+  return Object.assign({ 'Authorization': 'Bearer ' + TOKEN }, extra || {});
+}
+
+document.getElementById('pin-submit').addEventListener('click', submitPin);
+document.getElementById('pin-input').addEventListener('keydown', e => { if(e.key==='Enter') submitPin(); });
+
+async function submitPin(){
+  const pin = document.getElementById('pin-input').value.trim();
+  const err = document.getElementById('login-err');
+  err.textContent = '';
+  try{
+    const r = await fetch('/api/verify-pin', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ pin }) });
+    const data = await r.json();
+    if(!r.ok){ err.textContent = data.error || 'PIN incorrecto'; return; }
+    TOKEN = data.token;
+    sessionStorage.setItem('yaw_admin_token', TOKEN);
+    enterApp();
+  }catch(e){ err.textContent = 'Error de conexión'; }
+}
+
+function enterApp(){
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  loadPhotos(); loadBookings(); loadSettings();
+}
+
+if(TOKEN) enterApp();
+
+// ---------- tabs ----------
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ---------- fotos ----------
+function resizeImage(file, maxW){
+  return new Promise((resolve, reject)=>{
+    const img = new Image();
+    const reader = new FileReader();
+    reader.onload = e => { img.src = e.target.result; };
+    reader.onerror = reject;
+    img.onload = () => {
+      const scale = Math.min(1, maxW / img.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL('image/jpeg', 0.78));
+    };
+    img.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+document.getElementById('photo-upload-btn').addEventListener('click', async ()=>{
+  const fileInput = document.getElementById('photo-file');
+  const msg = document.getElementById('photo-msg');
+  msg.textContent = ''; msg.className = 'msg';
+  if(!fileInput.files[0]){ msg.textContent = 'Elige un archivo primero'; msg.classList.add('err'); return; }
+  msg.textContent = 'Subiendo...';
+  try{
+    const base64 = await resizeImage(fileInput.files[0], 1600);
+    const r = await fetch('/api/photos', {
+      method:'POST', headers: authHeaders({'Content-Type':'application/json'}),
+      body: JSON.stringify({ filename: fileInput.files[0].name, base64, caption: document.getElementById('photo-caption').value.trim() })
+    });
+    const data = await r.json();
+    if(!r.ok){ msg.textContent = data.error || 'Error al subir'; msg.classList.add('err'); return; }
+    msg.textContent = 'Foto subida ✓'; msg.classList.add('ok');
+    fileInput.value = ''; document.getElementById('photo-caption').value = '';
+    loadPhotos();
+  }catch(e){ msg.textContent = 'Error al subir la foto'; msg.classList.add('err'); }
+});
+
+async function loadPhotos(){
+  const grid = document.getElementById('photo-grid');
+  grid.innerHTML = 'Cargando...';
+  try{
+    const r = await fetch('/api/photos');
+    const { photos } = await r.json();
+    grid.innerHTML = '';
+    if(!photos || photos.length === 0){ grid.innerHTML = '<p style="color:var(--text-mute);font-size:0.85rem;">Aún no hay fotos.</p>'; return; }
+    photos.forEach(p=>{
+      const div = document.createElement('div');
+      div.innerHTML = `<div class="photo-card"><img src="${p.url}" alt=""><button data-id="${p.id}">✕</button></div><div class="photo-caption">${p.caption || ''}</div>`;
+      div.querySelector('button').addEventListener('click', ()=> deletePhoto(p.id));
+      grid.appendChild(div);
+    });
+  }catch(e){ grid.innerHTML = '<p style="color:var(--err);">Error al cargar fotos</p>'; }
+}
+
+async function deletePhoto(id){
+  if(!confirm('¿Eliminar esta foto?')) return;
+  await fetch('/api/photos?id=' + id, { method:'DELETE', headers: authHeaders() });
+  loadPhotos();
+}
+
+// ---------- reservas ----------
+async function loadBookings(){
+  const body = document.getElementById('bookings-body');
+  body.innerHTML = '<tr><td colspan="6">Cargando...</td></tr>';
+  try{
+    const r = await fetch('/api/bookings?admin=1', { headers: authHeaders() });
+    const { bookings } = await r.json();
+    body.innerHTML = '';
+    if(!bookings || bookings.length === 0){ body.innerHTML = '<tr><td colspan="6">Sin reservas todavía.</td></tr>'; return; }
+    bookings.forEach(b=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${b.check_in}</td><td>${b.check_out}</td>
+        <td>${b.guest_name || ''}${b.contact ? '<br><span class="src">'+b.contact+'</span>' : ''}</td>
+        <td><span class="src">${b.source}</span></td>
+        <td><span class="badge ${b.status}">${b.status}</span></td>
+        <td class="actions"></td>`;
+      const actions = tr.querySelector('.actions');
+      if(b.status === 'pendiente'){
+        const ok = document.createElement('button'); ok.className='btn btn-sm btn-ok'; ok.textContent='Confirmar';
+        ok.addEventListener('click', ()=> updateBooking(b.id, 'confirmada'));
+        const no = document.createElement('button'); no.className='btn btn-sm btn-danger'; no.textContent='Rechazar';
+        no.addEventListener('click', ()=> updateBooking(b.id, 'cancelada'));
+        actions.appendChild(ok); actions.appendChild(no);
+      }
+      const del = document.createElement('button'); del.className='btn btn-sm btn-outline'; del.textContent='Eliminar';
+      del.addEventListener('click', ()=> deleteBooking(b.id));
+      actions.appendChild(del);
+      body.appendChild(tr);
+    });
+  }catch(e){ body.innerHTML = '<tr><td colspan="6">Error al cargar reservas</td></tr>'; }
+}
+
+async function updateBooking(id, status){
+  await fetch('/api/bookings', { method:'PATCH', headers: authHeaders({'Content-Type':'application/json'}), body: JSON.stringify({ id, status }) });
+  loadBookings();
+}
+async function deleteBooking(id){
+  if(!confirm('¿Eliminar este registro?')) return;
+  await fetch('/api/bookings?id=' + id, { method:'DELETE', headers: authHeaders() });
+  loadBookings();
+}
+
+document.getElementById('m-add-btn').addEventListener('click', async ()=>{
+  const msg = document.getElementById('manual-msg');
+  msg.textContent=''; msg.className='msg';
+  const check_in = document.getElementById('m-checkin').value;
+  const check_out = document.getElementById('m-checkout').value;
+  const guest_name = document.getElementById('m-name').value.trim();
+  if(!check_in || !check_out){ msg.textContent='Elige ambas fechas'; msg.classList.add('err'); return; }
+  const r = await fetch('/api/bookings', { method:'PUT', headers: authHeaders({'Content-Type':'application/json'}), body: JSON.stringify({ check_in, check_out, guest_name, source:'manual', status:'confirmada' }) });
+  const data = await r.json();
+  if(!r.ok){ msg.textContent = data.error || 'Error'; msg.classList.add('err'); return; }
+  msg.textContent = 'Bloqueado ✓'; msg.classList.add('ok');
+  document.getElementById('m-checkin').value=''; document.getElementById('m-checkout').value=''; document.getElementById('m-name').value='';
+  loadBookings();
+});
+
+// ---------- ajustes ----------
+async function loadSettings(){
+  try{
+    const r = await fetch('/api/settings', { headers: authHeaders() });
+    const data = await r.json();
+    if(data.ical_url) document.getElementById('s-ical').value = data.ical_url;
+  }catch(e){}
+}
+
+document.getElementById('s-save-btn').addEventListener('click', async ()=>{
+  const msg = document.getElementById('settings-msg');
+  msg.textContent=''; msg.className='msg';
+  const value = document.getElementById('s-ical').value.trim();
+  const r = await fetch('/api/settings', { method:'POST', headers: authHeaders({'Content-Type':'application/json'}), body: JSON.stringify({ key:'ical_url', value }) });
+  if(!r.ok){ msg.textContent = 'Error al guardar'; msg.classList.add('err'); return; }
+  msg.textContent = 'Guardado ✓'; msg.classList.add('ok');
+});
+
+document.getElementById('s-sync-btn').addEventListener('click', async ()=>{
+  const msg = document.getElementById('settings-msg');
+  msg.textContent = 'Sincronizando...'; msg.className='msg';
+  try{
+    const r = await fetch('/api/sync-airbnb', { headers: authHeaders() });
+    const data = await r.json();
+    if(!r.ok){ msg.textContent = data.error || 'Error al sincronizar'; msg.classList.add('err'); return; }
+    msg.textContent = `Sincronizado: ${data.imported} reservas importadas de Airbnb ✓`; msg.classList.add('ok');
+    loadBookings();
+  }catch(e){ msg.textContent = 'Error de conexión'; msg.classList.add('err'); }
+});
+</script>
+</body>
+</html>
